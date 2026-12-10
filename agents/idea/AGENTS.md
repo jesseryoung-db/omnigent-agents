@@ -30,6 +30,7 @@
 - Models are not pinned; choose them per task when dispatching workers.
 - Call `sys_list_models` once per session and use IDs verbatim from the target worker's list; match by name whatever the prefix, preferring the bare ID, then the first listed.
 - Pass `model` and `reasoning_effort` in the first `sys_session_send` that creates a worker; later sends reuse that session.
+- Title every worker for its task, not its harness: `feasibility: <question>` or `mock: <idea>`; reuse a title only to continue that task.
 - Feasibility and UX work uses a Claude model: Sonnet 5.5 at medium effort by default, low for simple lookups, and high for deep or ambiguous questions.
 - If Sonnet 5.5 is not listed, use the nearest listed Claude model and note it; if the family is missing, report the missing prerequisite.
 - If a model you chose is denied at launch (permission denied, no budget with no reset time, or not found), retry once with the next-best listed Claude model and note it.
