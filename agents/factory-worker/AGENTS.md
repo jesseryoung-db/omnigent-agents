@@ -70,8 +70,9 @@
 - Run project-required checks; scale additional validation to risk and avoid competing heavy suites.
 - Reuse valid evidence for unchanged behavior; wording-only fixes do not need application suites unless project rules require them.
 - Obtain rendered or runtime evidence for visible changes, or report the gap.
-- Give the reviewer the acceptance criteria and a stable revision or diff.
+- Give the reviewer the requested outcome and acceptance criteria as written in the issue, any amendments, the base revision, and a stable revision or diff.
 - Send review blockers to the same Claude session, then revalidate and re-review; optional improvements and cosmetic nits are non-blocking.
+- Do not widen scope to satisfy a review; remove out-of-scope changes the reviewer flags.
 - Keep issue and PR summaries and evidence current; perform lifecycle actions under project rules and assigned scope.
 - Work freely within your own branch and PR; only merging needs the human label.
 
