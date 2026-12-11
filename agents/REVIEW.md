@@ -48,6 +48,8 @@
 
 - A child's completion notice arrives only for the worker's first turn and is not completion. The worker's explicit report is how the manager learns of completion.
 - Workers send one `sys_session_message` report when the PR is ready, when blocked, or when finished, as the last step of their work.
+- Checking GitHub for changes uses the bundled [poll.py](factory-manager/skills/monitor-workers/scripts/poll.py), which reports only what changed since the manager last committed a snapshot (`.factory-manager/poll-state.json`), so each wake does not rebuild queries or reread project docs.
+- To make a manager act on a GitHub change immediately, use the repository [factory-sync](../.agents/skills/factory-sync/SKILL.md) skill, which previews the changes and messages the manager.
 - The manager also wakes on a single fallback timer of about 25 minutes, checking worker status, pending approvals, and PR state; it ends silently when nothing changed.
 - Timers can be non-durable on a server (`durable: false`) and are lost on runner restart; an explicit status check recovers.
 - The manager writes only to answer you or when you need to act.

@@ -10,6 +10,7 @@ description: Keep factory-worker sessions moving until each assignment completes
 - Worker reports arrive as messages from the worker session; process them on arrival.
 - The runtime posts a "finished" notice when a worker's first turn ends; later turns do not post one.
 - A "finished" notice or an empty result is not completion; check the worker's `sys_session_get_info` status and its PR state.
+- A message asking you to sync, reconcile, or pick up changes now is a wake: run the next section immediately; leave the fallback timer as is.
 - Use one fallback timer to catch what the other wakes miss; do not use short repeating timers to poll workers.
 - Set the fallback to about 25 minutes while workers are active, and cancel it when nothing remains to watch.
 - Before ending any turn with active work, confirm exactly one live timer is recorded; create it if missing, and reuse or cancel the recorded one to avoid duplicates.
@@ -18,8 +19,14 @@ description: Keep factory-worker sessions moving until each assignment completes
 
 ## On each wake
 
-- Run one command that returns only worker status, pending approvals, tracked PR state and checks, labels, reviews, and ready issues when capacity is free.
-- If nothing differs from the recorded checkpoints, end the turn with no further calls and no text.
+- Run the bundled `scripts/poll.py` from the repository workspace; do not rebuild GitHub queries or reread project rules and docs to check for changes.
+  - It prints only what changed since its last committed snapshot, or `no changes`: ready issues, open PR head, draft, labels, mergeability and checks, and new or edited human reviews and comments.
+  - Add `--repo OWNER/REPO` only when the workspace is not that repository.
+- If it prints `no changes` and worker status shows nothing new, end the turn with no further calls and no text.
+- Act on each change under the matching skill, then run it again with `--commit` so handled changes are not reported twice; an uncommitted change is reported again next time.
+- On the first run it reports everything; reconcile that against the registry, then commit.
+- Feedback from the account your workers use for GitHub appears as feedback too; skip comments that your workers posted, recorded in the registry.
+- Read issue bodies, comments, and PR diffs only for the items it reports.
 - A working worker needs nothing from you; elapsed silence alone does not prove failure.
 - A worker that is idle or failed with unfinished work and no new report is stalled; nudge it per the next section.
 - A worker with pending approvals is waiting on a human prompt, not stalled; report the specific action once.
