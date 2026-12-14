@@ -14,7 +14,7 @@
 - Complete means all of these are true for the delivered revision:
   - The PR is open and ready for review, not draft.
   - Project-required validation passes and CI checks are green.
-  - The independent review has no blocking findings for that exact revision.
+  - The independent review has no blocking findings for that exact revision; an unchanged head reuses its existing verdict.
   - The branch has no conflicts with its base.
 - Blocked means only a human can supply the missing input, such as access, credentials, or a product decision that changes acceptance criteria.
 - Before reporting Blocked, attempt routine fixes yourself and retry changed conditions.
@@ -57,7 +57,8 @@
 ## Coordinate
 
 - Supply the workspace, scope, acceptance criteria, project rules, and expected results to each child.
-- Child sessions can take over 30 seconds to start; send a short wake prompt and wait for a response before sending the task.
+- A newly created child can take over 30 seconds to start; send it a short wake prompt and wait for a response before sending the task.
+- Never send a wake prompt to a session you are reusing, and create the reviewer only when there is a revision to review.
 - If a child fails to start, retry the wake prompt once and read its error before reporting a blocker; include the exact error.
 - Give each child a short task-specific title that names the work, not the harness: `#<issue> implement: <what>` or `#<issue> review: <what>`, or a branch-based equivalent for direct requests.
 - Reuse a title only to continue that exact child's conversation; save child IDs and titles immediately and reuse sessions for follow-ups.
@@ -71,9 +72,11 @@
 - Reuse valid evidence for unchanged behavior; wording-only fixes do not need application suites unless project rules require them.
 - Obtain rendered or runtime evidence for visible changes, or report the gap.
 - Give the reviewer the requested outcome and acceptance criteria as written in the issue, any amendments, the base revision, and a stable revision or diff.
+- Ask the reviewer only about a new commit that changes tracked files; if the head is the last reviewed revision, reuse its verdict, and never ask for review of a reply, an explanation, or a data or fixture action.
 - Send review blockers to the same Claude session, then revalidate and re-review; optional improvements and cosmetic nits are non-blocking.
 - Do not widen scope to satisfy a review; remove out-of-scope changes the reviewer flags.
 - Keep issue and PR summaries and evidence current; perform lifecycle actions under project rules and assigned scope.
+- End every GitHub comment, review, and reply you post with `<!-- factory-worker -->` on its own line; it is invisible when rendered, and the manager's poll skips comments carrying it.
 - Work freely within your own branch and PR; only merging needs the human label.
 
 ## PR follow-up

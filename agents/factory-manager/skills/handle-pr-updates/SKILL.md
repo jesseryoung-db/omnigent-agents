@@ -17,14 +17,15 @@ description: Route human PR review updates to their factory-worker sessions and 
 ## Confirm readiness
 
 - When a worker reports a PR ready, read its state with `gh` before notifying the human.
-- Notify the human only when the PR is open and not draft, its checks are green, it has no conflicts with its base, and the worker reported a passing independent review.
+- Notify the human only when the PR is open and not draft, its checks are green, it has no conflicts with its base, and the worker reported a passing independent review of the current head; an earlier verdict on the same head counts.
 - If any condition fails, send the specific failure back to the worker and keep the PR in `running`; do not ask the human.
 - Notify once per head revision; do not re-notify when the head is unchanged.
 
 ## Route reviews
 
 - Send actionable human feedback to the same worker with `sys_session_send` by its session ID, including PR URL, head SHA, review/comment IDs, exact feedback, and thread links.
-- Ask the worker to address the feedback on the existing branch, validate, obtain relevant independent review, and report the resulting revision and responses.
+- Ask the worker to address the feedback on the existing branch, validate, and report the resulting revision and responses.
+- Do not ask for independent review in the handoff; the worker reviews only a new commit that changes tracked files, and a reply, explanation, or data or fixture request produces none.
 - Do not require a new issue label to address feedback on an already-managed PR; a submitted review does not authorize merging.
 - Record follow-up intent before sending and delivery afterward; queued input is not completed remediation. Reconcile uncertain delivery before retrying.
 - Queue follow-ups within the same concurrency limit as implementation; route updates to active sessions without starting competing writers.
