@@ -22,9 +22,13 @@
 
 - Start `factory-manager` in the target repository: “Work through this project.”
 - The manager resolves the GitHub repository from its launch workspace and reads repository issues directly; no GitHub Projects board is required.
-- It dispatches only open, unblocked, unclaimed issues with the exact `ready-for-factory` label, rechecking labels before launch. The label is human-controlled; the manager never adds or removes it.
+- It dispatches only open, unblocked, unclaimed issues with the exact `ready-for-factory` label, rechecking labels before launch. The label is human-controlled; the manager never adds or removes it, and workers never add it.
 - Each worker is a child session of the manager on its host and workspace, launched by the registered `factory-worker` agent ID. Children are not filed in an Omnigent project; they appear nested under the manager.
 - Sessions are named for their work, not their agent: workers are titled `#<issue> <short issue title>`, and their children `#<issue> implement: …` or `#<issue> review: …`.
+- Issues run in parallel unless an issue states a dependency; overlap is never inferred from files, components, or schema.
+- A dependent starts once its dependency's PR is open, stacked on that PR's branch. While the dependency PR gains commits, the manager tells each dependent's worker to integrate them. When it merges, the manager tells the worker to repoint the PR to the default branch with only its own changes, and no stacked PR merges before it is repointed.
+- A protected file that needs human approval never delays an issue: the worker starts, does the rest, and asks when it reaches the file. A pending approval does not block Complete when the acceptance criteria are met without it.
+- Workers resolve merge conflicts with other PRs. A resolution that changes behavior is recorded in a PR comment, and the worker removes the PR's label until the human re-applies it to approve the merge.
 - Each worker creates its own git worktree and branch; default concurrency is two active workers unless you specify another limit.
 - The manager rates each issue `trivial`, `typical`, or `complex` and chooses the worker coordinator's model and effort from that rating.
 - The manager resolves the registered `factory-worker` by agent ID; it does not package, copy, or re-upload that worker.
@@ -48,7 +52,7 @@
 
 - A child's completion notice arrives only for the worker's first turn and is not completion. The worker's explicit report is how the manager learns of completion.
 - Workers send one `sys_session_message` report when the PR is ready, when blocked, or when finished, as the last step of their work.
-- Checking GitHub for changes uses the bundled [poll.py](factory-manager/skills/monitor-workers/scripts/poll.py), which reports only what changed since the manager last committed a snapshot (`.factory-manager/poll-state.json`), so each wake does not rebuild queries or reread project docs. Workers end every GitHub comment with `<!-- factory-worker -->`, which the poll skips because workers post under the same account as the human.
+- Checking GitHub for changes uses the bundled [poll.py](factory-manager/skills/monitor-workers/scripts/poll.py), which reports only what changed since the manager last committed a snapshot (`.factory-manager/poll-state.json`), so each wake does not rebuild queries or reread project docs. It runs on every wake: the fallback timer, a "sync now" message, and each worker report. Workers end every GitHub comment with `<!-- factory-worker -->`, which the poll skips because workers post under the same account as the human.
 - To make a manager act on a GitHub change immediately, use the repository [factory-sync](../.agents/skills/factory-sync/SKILL.md) skill, which previews the changes and messages the manager.
 - The manager also wakes on a single fallback timer of about 25 minutes, checking worker status, pending approvals, and PR state; it ends silently when nothing changed.
 - Timers can be non-durable on a server (`durable: false`) and are lost on runner restart; an explicit status check recovers.

@@ -78,7 +78,7 @@ def snapshot(repo: str, previous: dict) -> dict:
     for p in json.loads(
         gh(
             "pr", "list", "--repo", repo, "--state", "open", "--limit", "100", "--json",
-            "number,title,url,headRefOid,isDraft,labels,mergeable,statusCheckRollup",
+            "number,title,url,headRefOid,baseRefName,isDraft,labels,mergeable,statusCheckRollup",
         )
     ):
         old = previous.get("prs", {}).get(str(p["number"]), {})
@@ -91,6 +91,7 @@ def snapshot(repo: str, previous: dict) -> dict:
             "title": p["title"],
             "url": p["url"],
             "head": p["headRefOid"],
+            "base": p["baseRefName"],
             "draft": p["isDraft"],
             "labels": sorted(label["name"] for label in p["labels"]),
             "mergeable": mergeable,
@@ -120,7 +121,8 @@ def diff(old: dict, new: dict) -> list[dict]:
         if before is None:
             changes.append({"type": "pr-open", **pr})
             continue
-        moved = {k: [before.get(k), v] for k, v in pr.items() if before.get(k) != v}
+        # A field absent from an older snapshot is new, not changed.
+        moved = {k: [before[k], v] for k, v in pr.items() if k in before and before[k] != v}
         if moved:
             changes.append({"type": "pr-changed", "number": pr["number"], "url": pr["url"], "changed": moved})
     for number, pr in old.get("prs", {}).items():
